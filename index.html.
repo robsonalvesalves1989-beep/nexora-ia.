@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA IA</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#070b16;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;flex-direction:column
+}
+header{
+ padding:20px;background:#0d1528;
+ border-bottom:1px solid #173b68;
+ display:flex;align-items:center;gap:12px
+}
+.logo{
+ width:43px;height:43px;border-radius:14px;
+ background:linear-gradient(135deg,#00d9ff,#315cff);
+ display:grid;place-items:center;font-size:23px;
+ font-weight:bold;color:#001020
+}
+h1{font-size:21px;margin:0;color:#36d9ff}
+header small{color:#9aabc7}
+main{
+ flex:1;display:flex;flex-direction:column;
+ align-items:center;padding:30px 16px 15px
+}
+.welcome{text-align:center;margin:35px 0}
+.welcome h2{font-size:29px;color:#39dfff}
+.welcome p{color:#aab9d1;line-height:1.6}
+#chat{
+ width:100%;max-width:650px;flex:1;
+ overflow-y:auto;display:flex;flex-direction:column;
+ gap:12px;padding-bottom:20px
+}
+.msg{
+ max-width:88%;padding:13px 16px;border-radius:16px;
+ line-height:1.5;white-space:pre-wrap
+}
+.bot{align-self:flex-start;background:#111e36;border:1px solid #183b61}
+.user{align-self:flex-end;background:#075c91}
+form{
+ width:100%;max-width:650px;display:flex;gap:8px;
+ background:#111b30;border:1px solid #24517c;
+ padding:8px;border-radius:16px
+}
+input{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:none;color:white;font-size:16px;
+ padding:10px
+}
+button{
+ border:0;border-radius:12px;padding:12px 16px;
+ background:#08bce9;color:#00101b;font-weight:bold;
+ cursor:pointer
+}
+footer{padding:15px;text-align:center;color:#71839e;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">N</div>
+ <div><h1>NEXORA IA</h1><small>Sua inteligência, seu futuro.</small></div>
+</header>
+<main>
+ <div class="welcome" id="welcome">
+  <h2>Olá! Eu sou a NEXORA.</h2>
+  <p>Bem-vindo ao futuro da inteligência artificial.<br>Como posso ajudar você hoje?</p>
+ </div>
+ <div id="chat"></div>
+ <form id="form">
+  <input id="message" placeholder="Converse com a NEXORA..." autocomplete="off">
+  <button type="submit">Enviar</button>
+ </form>
+</main>
+<footer>NEXORA IA • Primeira versão</footer>
+<script>
+const form=document.getElementById('form');
+const input=document.getElementById('message');
+const chat=document.getElementById('chat');
+form.addEventListener('submit',function(e){
+ e.preventDefault();
+ const text=input.value.trim();
+ if(!text)return;
+ document.getElementById('welcome').style.display='none';
+ addMessage(text,'user');
+ input.value='';
+ setTimeout(()=>addMessage(
+ 'Olá! Sou a NEXORA IA. Minha interface está funcionando! Para responder perguntas de verdade, ainda preciso ser conectada a um serviço de inteligência artificial.',
+ 'bot'
+ ),400);
+});
+function addMessage(text,type){
+ const div=document.createElement('div');
+ div.className='msg '+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
