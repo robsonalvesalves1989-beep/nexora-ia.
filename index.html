@@ -7,9 +7,7 @@
 <title>NEXORA IA</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -33,17 +31,13 @@ header h1 {
   letter-spacing: 3px;
 }
 
-header p {
-  color: #aabbd1;
-  font-size: 13px;
-}
+header p { color: #aabbd1; font-size: 13px; }
 
 main {
   width: 100%;
   max-width: 850px;
   margin: auto;
   padding: 20px;
-  padding-bottom: 10px;
 }
 
 .welcome {
@@ -51,14 +45,8 @@ main {
   margin: 45px 0 30px;
 }
 
-.welcome h2 {
-  color: #16aaff;
-  font-size: 26px;
-}
-
-.welcome p {
-  color: #aabbd1;
-}
+.welcome h2 { color: #16aaff; font-size: 26px; }
+.welcome p { color: #aabbd1; }
 
 #chat {
   display: flex;
@@ -108,7 +96,6 @@ main {
 input {
   flex: 1;
   min-width: 0;
-  width: 100%;
   padding: 14px;
   border-radius: 12px;
   border: 1px solid #168cff;
@@ -125,19 +112,17 @@ button {
   color: white;
   font-size: 15px;
   cursor: pointer;
-  flex-shrink: 0;
 }
 
-#mic {
-  font-size: 20px;
-  padding: 11px 13px;
-}
+button:disabled { opacity: .5; }
+
+#mic { font-size: 20px; }
 
 #status {
   color: #aabbd1;
   font-size: 12px;
   text-align: center;
-  min-height: 18px;
+  min-height: 20px;
 }
 
 footer {
@@ -145,26 +130,6 @@ footer {
   padding: 20px;
   color: #8295ad;
   font-size: 12px;
-}
-
-@media (max-width: 380px) {
-  .input-area {
-    gap: 5px;
-  }
-
-  input {
-    padding: 12px 9px;
-    font-size: 14px;
-  }
-
-  #mic {
-    padding: 10px;
-  }
-
-  #send {
-    padding: 12px 10px;
-    font-size: 14px;
-  }
 }
 </style>
 </head>
@@ -178,31 +143,25 @@ footer {
 
 <main>
 
-  <div class="welcome">
-    <h2>Olá! Eu sou a NEXORA IA.</h2>
-    <p>Estou aqui para ajudar você. O que deseja descobrir hoje?</p>
+<div class="welcome">
+  <h2>Olá! Eu sou a NEXORA IA.</h2>
+  <p>Estou aqui para ajudar você. O que deseja descobrir hoje?</p>
+</div>
+
+<div id="chat">
+  <div class="message bot">
+    Olá! Seja bem-vindo à NEXORA IA! Como posso ajudar?
   </div>
+</div>
 
-  <div id="chat">
-    <div class="message bot">
-      Olá! Seja bem-vindo à NEXORA IA! Como posso ajudar?
-    </div>
-  </div>
+<div id="status">NEXORA IA pronta!</div>
 
-  <div id="status">NEXORA IA pronta para receber sua mensagem.</div>
-
-  <div class="input-area">
-    <input
-      id="question"
-      type="text"
-      placeholder="Digite sua pergunta..."
-      autocomplete="off"
-    >
-
-    <button id="mic" type="button" title="Falar">🎤</button>
-
-    <button id="send" type="button">Enviar</button>
-  </div>
+<div class="input-area">
+  <input id="question" type="text"
+    placeholder="Digite sua pergunta..." autocomplete="off">
+  <button id="mic" type="button">🎤</button>
+  <button id="send" type="button">Enviar</button>
+</div>
 
 </main>
 
@@ -211,6 +170,10 @@ footer {
 </footer>
 
 <script>
+
+const SERVER_URL =
+"https://script.google.com/macros/s/AKfycbwkwHQnU1cGaPOWkk_4kiZPqJkhT4-aRej89nft0gHJkwzctpYkzt-iSVvMwBnn_OLL7g/exec";
+
 const input = document.getElementById("question");
 const chat = document.getElementById("chat");
 const send = document.getElementById("send");
@@ -227,14 +190,10 @@ function addMessage(text, type) {
 
   if (type === "bot") {
     const listen = document.createElement("button");
-    listen.type = "button";
     listen.className = "listen";
     listen.textContent = "🔊 Ouvir resposta";
 
-    listen.addEventListener("click", function() {
-      speak(text);
-    });
-
+    listen.onclick = () => speak(text);
     message.appendChild(listen);
   }
 
@@ -243,48 +202,90 @@ function addMessage(text, type) {
 }
 
 function speak(text) {
-  if (!("speechSynthesis" in window)) {
-    statusText.textContent = "Seu navegador não oferece áudio.";
-    return;
-  }
+  if (!("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "pt-BR";
   voice.rate = 1;
-  voice.pitch = 1;
 
   window.speechSynthesis.speak(voice);
 }
 
-function sendMessage() {
-  const text = input.value.trim();
+async function sendMessage() {
+  const question = input.value.trim();
 
-  if (!text) {
-    statusText.textContent = "Digite ou fale uma mensagem primeiro.";
-    return;
-  }
+  if (!question || send.disabled) return;
 
-  addMessage(text, "user");
+  addMessage(question, "user");
   input.value = "";
 
-  const reply = "Recebi sua mensagem! Ainda preciso ser conectada a um modelo de inteligência artificial para responder perguntas de verdade.";
+  send.disabled = true;
+  statusText.textContent = "NEXORA IA está pensando...";
 
-  addMessage(reply, "bot");
+  const loading = document.createElement("div");
+  loading.className = "message bot";
+  loading.textContent = "Preparando sua resposta...";
+  chat.appendChild(loading);
 
-  statusText.textContent = "Mensagem recebida!";
+  try {
+    const response = await fetch(SERVER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        message: question
+      }),
+      redirect: "follow"
+    });
+
+    if (!response.ok) {
+      throw new Error("Erro HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (data.error) {
+      throw new Error(
+        typeof data.error === "string"
+          ? data.error
+          : JSON.stringify(data.error)
+      );
+    }
+
+    if (!data.reply) {
+      throw new Error("O servidor não retornou uma resposta.");
+    }
+
+    loading.remove();
+    addMessage(data.reply, "bot");
+    statusText.textContent = "Resposta recebida!";
+
+  } catch (error) {
+    loading.remove();
+
+    addMessage(
+      "Não consegui acessar o servidor. " +
+      error.message +
+      " Verifique a conexão e a implantação.",
+      "bot"
+    );
+
+    statusText.textContent = "Falha na conexão.";
+  } finally {
+    send.disabled = false;
+    input.focus();
+  }
 }
 
 send.addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") {
-    sendMessage();
-  }
+  if (event.key === "Enter") sendMessage();
 });
 
-// MICROFONE
 const SpeechRecognition =
   window.SpeechRecognition ||
   window.webkitSpeechRecognition;
@@ -297,37 +298,18 @@ if (SpeechRecognition) {
   recognition.interimResults = false;
 
   mic.addEventListener("click", function() {
-    try {
-      recognition.start();
-      mic.textContent = "🔴";
-      statusText.textContent = "Pode falar, estou ouvindo...";
-    } catch (error) {
-      statusText.textContent = "Aguarde um instante e tente novamente.";
-    }
+    recognition.start();
+    mic.textContent = "🔴";
+    statusText.textContent = "Estou ouvindo...";
   });
 
   recognition.onresult = function(event) {
-    const transcript =
-      event.results[0][0].transcript;
-
-    input.value = transcript;
-    input.focus();
-
-    statusText.textContent =
-      "Mensagem reconhecida! Toque em Enviar.";
+    input.value = event.results[0][0].transcript;
+    statusText.textContent = "Toque em Enviar.";
   };
 
-  recognition.onerror = function(event) {
-    if (
-      event.error === "not-allowed" ||
-      event.error === "service-not-allowed"
-    ) {
-      statusText.textContent =
-        "Permita o acesso ao microfone no navegador.";
-    } else {
-      statusText.textContent =
-        "Não consegui ouvir. Tente novamente.";
-    }
+  recognition.onerror = function() {
+    statusText.textContent = "Verifique a permissão do microfone.";
   };
 
   recognition.onend = function() {
@@ -337,11 +319,9 @@ if (SpeechRecognition) {
 } else {
   mic.disabled = true;
   mic.textContent = "🚫";
-  statusText.textContent =
-    "O reconhecimento de voz não está disponível neste navegador.";
 }
-</script>
 
+</script>
 </body>
   </html>
   
