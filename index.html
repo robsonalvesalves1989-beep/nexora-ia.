@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -42,6 +43,7 @@ main {
   max-width: 850px;
   margin: auto;
   padding: 20px;
+  padding-bottom: 10px;
 }
 
 .welcome {
@@ -71,6 +73,7 @@ main {
   max-width: 90%;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .bot {
@@ -84,19 +87,29 @@ main {
   align-self: flex-end;
 }
 
+.listen {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  background: #183d68;
+}
+
 .input-area {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
   position: sticky;
   bottom: 0;
-  padding: 15px 0;
+  padding: 12px 0;
   background: #070b16;
 }
 
 input {
   flex: 1;
   min-width: 0;
-  padding: 16px;
+  width: 100%;
+  padding: 14px;
   border-radius: 12px;
   border: 1px solid #168cff;
   background: #111d32;
@@ -105,13 +118,26 @@ input {
 }
 
 button {
-  padding: 14px 20px;
+  padding: 13px 15px;
   border: 0;
   border-radius: 12px;
   background: #087cff;
   color: white;
-  font-size: 16px;
+  font-size: 15px;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+#mic {
+  font-size: 20px;
+  padding: 11px 13px;
+}
+
+#status {
+  color: #aabbd1;
+  font-size: 12px;
+  text-align: center;
+  min-height: 18px;
 }
 
 footer {
@@ -119,6 +145,26 @@ footer {
   padding: 20px;
   color: #8295ad;
   font-size: 12px;
+}
+
+@media (max-width: 380px) {
+  .input-area {
+    gap: 5px;
+  }
+
+  input {
+    padding: 12px 9px;
+    font-size: 14px;
+  }
+
+  #mic {
+    padding: 10px;
+  }
+
+  #send {
+    padding: 12px 10px;
+    font-size: 14px;
+  }
 }
 </style>
 </head>
@@ -131,6 +177,7 @@ footer {
 </header>
 
 <main>
+
   <div class="welcome">
     <h2>Olá! Eu sou a NEXORA IA.</h2>
     <p>Estou aqui para ajudar você. O que deseja descobrir hoje?</p>
@@ -142,40 +189,159 @@ footer {
     </div>
   </div>
 
+  <div id="status">NEXORA IA pronta para receber sua mensagem.</div>
+
   <div class="input-area">
-    <input id="question" type="text" placeholder="Digite sua pergunta...">
-    <button onclick="sendMessage()">Enviar</button>
+    <input
+      id="question"
+      type="text"
+      placeholder="Digite sua pergunta..."
+      autocomplete="off"
+    >
+
+    <button id="mic" type="button" title="Falar">🎤</button>
+
+    <button id="send" type="button">Enviar</button>
   </div>
+
 </main>
 
-<footer>NEXORA IA © 2026 — Tecnologia para todos.</footer>
+<footer>
+  NEXORA IA © 2026 — Tecnologia para todos.
+</footer>
 
 <script>
-function sendMessage() {
-  const input = document.getElementById("question");
-  const chat = document.getElementById("chat");
-  const text = input.value.trim();
+const input = document.getElementById("question");
+const chat = document.getElementById("chat");
+const send = document.getElementById("send");
+const mic = document.getElementById("mic");
+const statusText = document.getElementById("status");
 
-  if (!text) return;
+function addMessage(text, type) {
+  const message = document.createElement("div");
+  message.className = "message " + type;
 
-  const user = document.createElement("div");
-  user.className = "message user";
-  user.textContent = text;
-  chat.appendChild(user);
+  const content = document.createElement("span");
+  content.textContent = text;
+  message.appendChild(content);
 
-  input.value = "";
+  if (type === "bot") {
+    const listen = document.createElement("button");
+    listen.type = "button";
+    listen.className = "listen";
+    listen.textContent = "🔊 Ouvir resposta";
 
-  const bot = document.createElement("div");
-  bot.className = "message bot";
-  bot.textContent = "Recebi sua mensagem! Em breve poderei responder com inteligência artificial.";
-  chat.appendChild(bot);
+    listen.addEventListener("click", function() {
+      speak(text);
+    });
 
+    message.appendChild(listen);
+  }
+
+  chat.appendChild(message);
   window.scrollTo(0, document.body.scrollHeight);
 }
 
-document.getElementById("question").addEventListener("keydown", function(e) {
-  if (e.key === "Enter") sendMessage();
+function speak(text) {
+  if (!("speechSynthesis" in window)) {
+    statusText.textContent = "Seu navegador não oferece áudio.";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "pt-BR";
+  voice.rate = 1;
+  voice.pitch = 1;
+
+  window.speechSynthesis.speak(voice);
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text) {
+    statusText.textContent = "Digite ou fale uma mensagem primeiro.";
+    return;
+  }
+
+  addMessage(text, "user");
+  input.value = "";
+
+  const reply = "Recebi sua mensagem! Ainda preciso ser conectada a um modelo de inteligência artificial para responder perguntas de verdade.";
+
+  addMessage(reply, "bot");
+
+  statusText.textContent = "Mensagem recebida!";
+}
+
+send.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
 });
+
+// MICROFONE
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "pt-BR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  mic.addEventListener("click", function() {
+    try {
+      recognition.start();
+      mic.textContent = "🔴";
+      statusText.textContent = "Pode falar, estou ouvindo...";
+    } catch (error) {
+      statusText.textContent = "Aguarde um instante e tente novamente.";
+    }
+  });
+
+  recognition.onresult = function(event) {
+    const transcript =
+      event.results[0][0].transcript;
+
+    input.value = transcript;
+    input.focus();
+
+    statusText.textContent =
+      "Mensagem reconhecida! Toque em Enviar.";
+  };
+
+  recognition.onerror = function(event) {
+    if (
+      event.error === "not-allowed" ||
+      event.error === "service-not-allowed"
+    ) {
+      statusText.textContent =
+        "Permita o acesso ao microfone no navegador.";
+    } else {
+      statusText.textContent =
+        "Não consegui ouvir. Tente novamente.";
+    }
+  };
+
+  recognition.onend = function() {
+    mic.textContent = "🎤";
+  };
+
+} else {
+  mic.disabled = true;
+  mic.textContent = "🚫";
+  statusText.textContent =
+    "O reconhecimento de voz não está disponível neste navegador.";
+}
 </script>
 
 </body>
+  </html>
+  
