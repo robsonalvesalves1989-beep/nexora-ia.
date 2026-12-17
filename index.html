@@ -157,6 +157,9 @@ footer {
 <div id="status">NEXORA IA pronta!</div>
 
 <div class="input-area">
+  <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+
+<button id="photoButton" type="button">📷 Foto</button>
   <input id="question" type="text"
     placeholder="Digite sua pergunta..." autocomplete="off">
   <button id="mic" type="button">🎤</button>
@@ -178,6 +181,35 @@ const chat = document.getElementById("chat");
 const send = document.getElementById("send");
 const mic = document.getElementById("mic");
 const statusText = document.getElementById("status");
+  const photoInput = document.getElementById("photoInput");
+const photoButton = document.getElementById("photoButton");
+
+let selectedPhoto = null;
+
+photoButton.addEventListener("click", () => {
+  photoInput.click();
+});
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Escolha uma imagem válida.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("A foto deve ter no máximo 5 MB.");
+    photoInput.value = "";
+    return;
+  }
+
+  selectedPhoto = file;
+  statusText.textContent = "Foto selecionada: " + file.name;
+});
+  
 
 function addMessage(text, type) {
   const message = document.createElement("div");
