@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -42,10 +41,11 @@ main {
 
 .welcome {
   text-align: center;
-  margin: 45px 0 30px;
+  margin: 35px 0 25px;
 }
 
-.welcome h2 { color: #16aaff; font-size: 26px; }
+.welcome h2 { color: #16aaff; }
+
 .welcome p { color: #aabbd1; }
 
 #chat {
@@ -75,25 +75,32 @@ main {
   align-self: flex-end;
 }
 
+.message img {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+
 .listen {
   display: block;
   margin-top: 10px;
   padding: 8px 12px;
-  font-size: 13px;
   background: #183d68;
 }
 
 .input-area {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   position: sticky;
   bottom: 0;
   padding: 12px 0;
   background: #070b16;
 }
 
-input {
+#question {
   flex: 1;
   min-width: 0;
   padding: 14px;
@@ -105,18 +112,18 @@ input {
 }
 
 button {
-  padding: 13px 15px;
+  padding: 12px;
   border: 0;
   border-radius: 12px;
   background: #087cff;
   color: white;
-  font-size: 15px;
+  font-size: 14px;
   cursor: pointer;
 }
 
 button:disabled { opacity: .5; }
 
-#mic { font-size: 20px; }
+#mic { font-size: 19px; }
 
 #status {
   color: #aabbd1;
@@ -131,51 +138,57 @@ footer {
   color: #8295ad;
   font-size: 12px;
 }
+
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>NEXORA IA</h1>
-  <p>Sua inteligência artificial para novas possibilidades.</p>
+<h1>NEXORA IA</h1>
+<p>Sua inteligência artificial para novas possibilidades.</p>
 </header>
 
 <main>
 
 <div class="welcome">
-  <h2>Olá! Eu sou a NEXORA IA.</h2>
-  <p>Estou aqui para ajudar você. O que deseja descobrir hoje?</p>
+<h2>Olá! Eu sou a NEXORA IA.</h2>
+<p>Estou aqui para ajudar você. O que deseja descobrir hoje?</p>
 </div>
 
 <div id="chat">
-  <div class="message bot">
-    Olá! Seja bem-vindo à NEXORA IA! Como posso ajudar?
-  </div>
+<div class="message bot">
+Olá! Seja bem-vindo à NEXORA IA! Como posso ajudar?
+</div>
 </div>
 
 <div id="status">NEXORA IA pronta!</div>
 
 <div class="input-area">
-  <input type="file" id="photoInput" accept="image/*" hidden>
 
- 
-<button id="photoButton" type="button">📷 Foto</button>
-  <input id="question" type="text"
-    placeholder="Digite sua pergunta..." autocomplete="off">
-  <button id="mic" type="button">🎤</button>
-  <button id="send" type="button">Enviar</button>
+<input type="file" id="photoInput" accept="image/*" hidden>
+
+<button id="photoButton" type="button">📷</button>
+
+<input id="question" type="text"
+placeholder="Digite sua pergunta..."
+autocomplete="off">
+
+<button id="mic" type="button">🎤</button>
+
+<button id="send" type="button">Enviar</button>
+
 </div>
-
 </main>
 
 <footer>
-  NEXORA IA © 2026 — Tecnologia para todos.
+NEXORA IA © 2026 — Tecnologia para todos.
 </footer>
 
+<script>
 
 const SERVER_URL = "https://script.google.com/macros/s/AKfycbxUUqGYx7Xs9uxBm6K6EAevtdE9-c445V3k_HZ8z2u_zZTORXF6MCWEGMDn2QXbbG1N/exec";
-"https://script.google.com/macros/s/AKfycbyQFba3jGKTjAgy5eihFYljGdOczO3DPpwH3vw7IWJz0R_n_BAdjS3DFO0LAShCd34Etw/exec";
+
 const input = document.getElementById("question");
 const chat = document.getElementById("chat");
 const send = document.getElementById("send");
@@ -209,9 +222,8 @@ photoInput.addEventListener("change", () => {
   selectedPhoto = file;
   statusText.textContent = "Foto selecionada: " + file.name;
 });
-  
 
-function addMessage(text, type) {
+function addMessage(text, type, photoUrl) {
   const message = document.createElement("div");
   message.className = "message " + type;
 
@@ -219,11 +231,16 @@ function addMessage(text, type) {
   content.textContent = text;
   message.appendChild(content);
 
+  if (photoUrl) {
+    const img = document.createElement("img");
+    img.src = photoUrl;
+    message.appendChild(img);
+  }
+
   if (type === "bot") {
     const listen = document.createElement("button");
     listen.className = "listen";
     listen.textContent = "🔊 Ouvir resposta";
-
     listen.onclick = () => speak(text);
     message.appendChild(listen);
   }
@@ -239,20 +256,33 @@ function speak(text) {
 
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "pt-BR";
-  voice.rate = 1;
-
   window.speechSynthesis.speak(voice);
 }
 
 async function sendMessage() {
   const question = input.value.trim();
 
-  if (!question || send.disabled) return;
+  if ((!question && !selectedPhoto) || send.disabled) return;
 
-  addMessage(question, "user");
+  const photo = selectedPhoto;
+  let photoUrl = null;
+
+  if (photo) {
+    photoUrl = URL.createObjectURL(photo);
+  }
+
+  addMessage(
+    question || "Analise esta foto, por favor.",
+    "user",
+    photoUrl
+  );
+
   input.value = "";
+  selectedPhoto = null;
+  photoInput.value = "";
 
   send.disabled = true;
+  photoButton.disabled = true;
   statusText.textContent = "NEXORA IA está pensando...";
 
   const loading = document.createElement("div");
@@ -261,6 +291,12 @@ async function sendMessage() {
   chat.appendChild(loading);
 
   try {
+    if (photo) {
+      throw new Error(
+        "O envio de imagens precisa ser ativado no servidor Google Apps Script."
+      );
+    }
+
     const response = await fetch(SERVER_URL, {
       method: "POST",
       headers: {
@@ -268,8 +304,7 @@ async function sendMessage() {
       },
       body: JSON.stringify({
         message: question
-      }),
-      redirect: "follow"
+      })
     });
 
     if (!response.ok) {
@@ -296,24 +331,18 @@ async function sendMessage() {
 
   } catch (error) {
     loading.remove();
-
-    addMessage(
-      "Não consegui acessar o servidor. " +
-      error.message +
-      " Verifique a conexão e a implantação.",
-      "bot"
-    );
-
-    statusText.textContent = "Falha na conexão.";
+    addMessage("Aviso: " + error.message, "bot");
+    statusText.textContent = "Verifique a conexão.";
   } finally {
     send.disabled = false;
+    photoButton.disabled = false;
     input.focus();
   }
 }
 
 send.addEventListener("click", sendMessage);
 
-input.addEventListener("keydown", function(event) {
+input.addEventListener("keydown", event => {
   if (event.key === "Enter") sendMessage();
 });
 
@@ -326,24 +355,23 @@ if (SpeechRecognition) {
 
   recognition.lang = "pt-BR";
   recognition.continuous = false;
-  recognition.interimResults = false;
 
-  mic.addEventListener("click", function() {
+  mic.addEventListener("click", () => {
     recognition.start();
     mic.textContent = "🔴";
     statusText.textContent = "Estou ouvindo...";
   });
 
-  recognition.onresult = function(event) {
+  recognition.onresult = event => {
     input.value = event.results[0][0].transcript;
     statusText.textContent = "Toque em Enviar.";
   };
 
-  recognition.onerror = function() {
+  recognition.onerror = () => {
     statusText.textContent = "Verifique a permissão do microfone.";
   };
 
-  recognition.onend = function() {
+  recognition.onend = () => {
     mic.textContent = "🎤";
   };
 
@@ -354,6 +382,4 @@ if (SpeechRecognition) {
 
 </script>
 </body>
-  </html>
-  
-
+</html>
